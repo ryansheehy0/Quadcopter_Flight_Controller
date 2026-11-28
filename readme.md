@@ -6,18 +6,25 @@ A quadcopter flight controller using STM32 Black Pill.
 
 ## Building the drone
 
-## Acro mode run loop
-- Get gyro data
-- Get controller data
-- If controller data isn't valid, set motors to 0 after a short delay of 1.5sec
-- PID with gyro being measured and controller being the set point
-	- PID outputs clamped to -1 to 1 for pitch, roll, and yaw.
-- Motor mixing
-	- Motor values get clamped to 0 to 1. (Negative becomes 0 and above 1 becomes 1).
+## Algo overview
+- Create objects and variables
+- Loop
+	- Calculate deltaTime
+	- Read raw gyro data and calculate filtered gyro data
+	- Read controller data
+	- If controller data or gyro data isn't valid for 1.5sec, set motors to 0.
+	- PID: Controller data as set point and gyro data as measured.
+		- Raw gyro data for PI terms.
+		- Filtered gyro data for D terms.
+		- Clamp PID outputs to -1 and 1.
+	- Motor mixing
+		- Clamp inputs to 0 and 1.
 		
 ## Future features
+- Add camera
+- Show battery voltage on camera feed
 - Stabilized mode
 - When controller disconnects, hover in place and slowly decrease throttle.
-- Camera(Option between regular and thermal)
-- Show battery voltage on camera feed
-	
+- Change controller to use an interrupt instead of getting the data each cycle.
+- Prop guards
+- Further range

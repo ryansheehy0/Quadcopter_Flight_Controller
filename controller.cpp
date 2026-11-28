@@ -9,7 +9,7 @@ Controller::Controller(UART_HandleTypeDef* uart) {
 	maxRotationRates_.yaw = 150;
 }
 
-// Public ---------------------------------------------------------------------
+// Public ----------------------------------------------------------------------
 ControllerValues Controller::getValues() {
 	ControllerValues values;
 	const uint32_t timeoutMs = 20;

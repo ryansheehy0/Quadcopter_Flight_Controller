@@ -15,7 +15,7 @@ struct ControllerValues {
 	float yaw;
 };
 
-struct RotationRates { // In degrees/sec
+struct Rates {
 	float pitch;
 	float roll;
 	float yaw;
@@ -43,9 +43,19 @@ class Controller {
 	private:
 		UART_HandleTypeDef* uart_;
 		
-		RotationRates maxRotationRates_;
+		Rates maxRates_;
+		Rates centerSensitivity_; // Always less than max rate
+		Rates expo_;
+		float maxThrottle_;
 
 		uint16_t combineBytes_(uint8_t lsb, uint8_t msb) const { return (uint16_t(msb) << 8) | lsb; }
+		
+		float actualRatesEquation_(
+			float input, // -1 to 1
+			float maxRate, // deg/sec
+			float centerSensitivity, // deg/sec
+		 	float expo // 0 to 1
+		);
 		
 	public: 
 		Controller (UART_HandleTypeDef* uart);

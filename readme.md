@@ -21,10 +21,7 @@ A quadcopter flight controller using STM32 Black Pill.
 		- Clamp inputs to 0 and 1.
 		
 ## Future features
+- Add flight logging so you can analyze vibration and tune better
 - Add camera
 - Show battery voltage on camera feed
-- Stabilized mode
-- When controller disconnects, hover in place and slowly decrease throttle.
 - Change controller to use an interrupt instead of getting the data each cycle.
-- Prop guards
-- Further range

@@ -12,6 +12,9 @@ void run() {
 	
 	Controller controller(&huart1);
 	ControllerValues controllerValues;
+
+	// Set output for all ESCs to 0
+	HAL_Delay(5'000); // Wait for ESCs to initialize
 	
 	while(true) {
 		// Calculate delta time

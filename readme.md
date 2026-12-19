@@ -12,7 +12,7 @@ A quadcopter flight controller using STM32 Black Pill.
 - Loop
   - Calculate deltaTime
   - Read raw gyro data (imu.h)
-  - Filter raw gyro data (filter.h)
+  - Filter raw gyro data (lowPassFilter.h)
   - Read controller data (controller.h)
   - If controller data or gyro data isn't valid for 1.5sec, set motors to 0 and continue.
   - PID: Controller as set point and gyro as measured (pid.h)

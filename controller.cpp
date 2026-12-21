@@ -28,7 +28,7 @@ float Controller::actualRatesEquation_(float input, float maxRate, float centerS
 // Public ----------------------------------------------------------------------
 ControllerValues Controller::getValues() {
 	ControllerValues values;
-	const uint32_t timeoutMs = 20;
+	constexpr uint32_t timeoutMs = 20;
 	uint32_t startTime = HAL_GetTick();
 
 	while ((HAL_GetTick() - startTime) < timeoutMs) {

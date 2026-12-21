@@ -8,11 +8,12 @@ A quadcopter flight controller using STM32 Black Pill.
 ## Building the drone
 
 ## Algo overview
+
 - Initialize objects and variables
 - Loop
   - Calculate deltaTime
-  - Read raw gyro data (imu.h)
-  - Filter raw gyro data (lowPassFilter.h)
+  - Get raw rotation rates from gyro (imu.h)
+  - Filter raw rotation rates (lowPassFilter.h)
   - Read controller data (controller.h)
   - If controller data or gyro data isn't valid for 1.5sec, set motors to 0 and continue.
   - PID: Controller as set point and gyro as measured (pid.h)
@@ -23,8 +24,11 @@ A quadcopter flight controller using STM32 Black Pill.
     - Clamp inputs to 0 and 1.
 
 ## Future features
+
 - Add camera
-- Show battery voltage on camera feed
+- Battery % in OSD
+	- 4-in-1 ESC with current sensor for coulomb counting.
+	- On startup, have voltmeter to know starting % of the battery.
 - Add flight logging so you can analyze vibrations and tune better
 
 ## Wiring
@@ -52,15 +56,15 @@ A quadcopter flight controller using STM32 Black Pill.
 |                   | Red              | None           |
 |                   | Black            | None           |
 | IMU               |                  |                |
-|                   | VIN              |                |
-|                   | 3V3              |                |
+|                   | VIN              | None           |
+|                   | 3V3              | 3V3            |
 |                   | GND              | G              |
-|                   | SCL              |                |
-|                   | SDA              |                |
-|                   | CS               |                |
-|                   | SA0              |                |
-|                   | OCS              |                |
-|                   | INT2             |                |
-|                   | INT1             |                |
-|                   | SCX              |                |
-|                   | SDX              |                |
+|                   | SCL              | PB6            |
+|                   | SDA              | PB7            |
+|                   | CS               | None           |
+|                   | SA0              | G              |
+|                   | OCS              | None           |
+|                   | INT2             | None           |
+|                   | INT1             | None           |
+|                   | SCX              | None           |
+|                   | SDX              | None           |

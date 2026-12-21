@@ -15,7 +15,7 @@ A quadcopter flight controller using STM32 Black Pill.
   - Get raw rotation rates from gyro (imu.h)
   - Filter raw rotation rates (lowPassFilter.h)
   - Read controller data (controller.h)
-  - If controller data or gyro data isn't valid for 1.5sec, set motors to 0 and continue.
+  - If controller data or gyro data isn't valid for 1.5sec, set all motors to 0 and continue.
   - PID: Controller as set point and gyro as measured (pid.h)
     - Raw gyro data for PI terms.
     - Filtered gyro data for D terms.
@@ -25,6 +25,7 @@ A quadcopter flight controller using STM32 Black Pill.
 
 ## Future features
 
+- Beep motors after initialization is completed
 - Add camera
 - Battery % in OSD
 	- 4-in-1 ESC with current sensor for coulomb counting.

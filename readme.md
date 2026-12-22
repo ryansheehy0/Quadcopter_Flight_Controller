@@ -7,7 +7,7 @@ A quadcopter flight controller using STM32 Black Pill.
 
 ## Building the drone
 
-## Algo overview
+## Algo overview in run.cpp
 
 - Initialize objects and variables
 - Loop
@@ -31,6 +31,7 @@ A quadcopter flight controller using STM32 Black Pill.
 	- 4-in-1 ESC with current sensor for coulomb counting.
 	- On startup, have voltmeter to know starting % of the battery.
 - Add flight logging so you can analyze vibrations and tune better
+- Dynamic notch filter
 
 ## Wiring
 

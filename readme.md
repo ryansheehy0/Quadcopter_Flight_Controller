@@ -16,7 +16,7 @@ A quadcopter flight controller using STM32 Black Pill.
   - Filter raw rotation rates (lowPassFilter.h)
   - Read controller data (controller.h)
   - If controller data or gyro data isn't valid for 1.5sec, set all motors to 0 and continue.
-  - PID: Controller as set point and gyro as measured (pid.h)
+  - PID: Controller as set point and filtered as measured (pid.h)
     - Raw gyro data for PI terms.
     - Filtered gyro data for D terms.
     - Clamp PID outputs to -1 and 1.
@@ -36,11 +36,13 @@ A quadcopter flight controller using STM32 Black Pill.
 
 ## Wiring
 
+- Note: 5V pin not at 5V if powered through ST-LINK
+
 | Part              | Part pin         | Black pill pin |
 | ----------------- | ---------------- | -------------- |
 | Receiver(FS-iA6B) | Looking at pins  |                |
 |                   | Top right right  | PA10           |
-|                   | Top right center | 5V             | 5V pin not at 5V if powered through ST-LINK
+|                   | Top right center | 5V             |
 |                   | Top right left   | G              |
 | Top left ESC      |                  |                |
 |                   | White            | PA0            |

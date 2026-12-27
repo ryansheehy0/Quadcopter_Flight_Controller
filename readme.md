@@ -32,6 +32,7 @@ A quadcopter flight controller using STM32 Black Pill.
 	- On startup, have voltmeter to know starting % of the battery.
 - Add flight logging so you can analyze vibrations and tune better
 - Dynamic notch filter
+- Turtle mode
 
 ## Wiring
 

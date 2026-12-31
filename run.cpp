@@ -11,6 +11,7 @@ extern "C" {
 #endif
 
 void run() {
+	// Initialize
 	uint32_t previousTime = __HAL_TIM_GET_COUNTER(&htim5); 
 	uint32_t currentTime;
 	float deltaTime = 0;
@@ -24,22 +25,22 @@ void run() {
 	ESC frontRight(&htim4, TIM_CHANNEL_1);
 
 	IMU imu(&hi2c1);
-	RotationRates rawGyroData;
-	GyroLowPassFilter piFilter(120);
-	GyroLowPassFilter dFilter(80);
-	RotationRates piFiltered;
+	RotationRates rawGyroRates;
+	GyroLowPassFilter firstFilter(120);
+	GyroLowPassFilter secondFilter(80);
+	RotationRates filtered;
 	RotationRates dFiltered;
 
 	PIDValues pitchAndRollPIDs;
-		pitchAndRollPIDs.p = 0.002;
-		pitchAndRollPIDs.i = 0.001;
-		pitchAndRollPIDs.d = 0.0005;
+	pitchAndRollPIDs.p = 0.002;
+	pitchAndRollPIDs.i = 0.001;
+	pitchAndRollPIDs.d = 0.0005;
+	PIDValues yawPIDs;
+	yawPIDs.p = 0.003;
+	yawPIDs.i = 0.001;
+	yawPIDs.d = 0.0;
 	PID pitchPID(pitchAndRollPIDs);
 	PID rollPID(pitchAndRollPIDs);
-	PIDValues yawPIDs;
-		yawPIDs.p = 0.003;
-		yawPIDs.i = 0.001;
-		yawPIDs.d = 0.0;
 	PID yawPID(yawPIDs);
 
 	float pitch;
@@ -49,7 +50,7 @@ void run() {
 	// Wait 5 seconds for ESCs to initialize
 	HAL_Delay(5'000);
 	
-	// Set output for all ESCs to 0
+	// Set motor output to 0
 	frontLeft.setOutput(0);
 	backLeft.setOutput(0);
 	backRight.setOutput(0);
@@ -59,59 +60,61 @@ void run() {
 	do {
 		controllerValues = controller.getValues();
 		if (!controllerValues.isValid) continue;
-	} while(controllerValues.throttle != 0);
+	} while(controllerValues.throttle > 0.01);
 
-	// Beep motors
-	
+	// Not available: Beep motors
+
 	while(true) {
 		// Calculate delta time
 		currentTime = __HAL_TIM_GET_COUNTER(&htim5);
-		deltaTime = (currentTime - previousTime) / 1'000'000.0f; // micro-seconds to seconds
+		deltaTime = (currentTime - previousTime) / 1'000'000.0f; // micro to sec
 		previousTime = currentTime;
 
 		// Get raw rotation rates from gyro
-		rawGyroData = imu.getRotationRates();
-
-		// Filter rotation rates
-		piFiltered = piFilter.filter(rawGyroData, deltaTime);
-		dFiltered = dFilter.filter(piFiltered, deltaTime);
+		rawGyroRates = imu.getRotationRates();
 		
 		// Read controller data
 		controllerValues = controller.getValues();
 
-		// If controller data or gyro data isn't valid for 1.5sec, set all motors to 0 and continue.
+		// If controller or IMU disconnects, set all motors to 0 and continue
+		if (!controllerValues.isValid || !rawGyroRates.isValid) {
+			frontLeft.setOutput(0);
+			backLeft.setOutput(0);
+			backRight.setOutput(0);
+			frontRight.setOutput(0);
+			continue;
+		}
+		
+		// Filter rotation rates
+		filtered = firstFilter.filter(rawGyroRates, deltaTime);
+		dFiltered = secondFilter.filter(filtered, deltaTime);
 
 		// PID: Controller as set point and filtered as measured
 		pitch = pitchPID.compute(
 			deltaTime,
-			piFiltered.pitch,
+			filtered.pitch,
 			dFiltered.pitch,
 			controllerValues.pitch
 		);
 		roll = rollPID.compute(
 			deltaTime,
-			piFiltered.roll,
+			filtered.roll,
 			dFiltered.roll,
 			controllerValues.roll
 		);
-		yaw = rollPID.compute(
+		yaw = yawPID.compute(
 			deltaTime,
-			piFiltered.yaw,
+			filtered.yaw,
 			dFiltered.yaw,
 			controllerValues.yaw
 		);
 
 		// Motor mixing
-		frontLeft.setOutput(controllerValues.throttle - roll - pitch - yaw);
-		backLeft.setOutput(controllerValues.throttle - roll + pitch + yaw);
-		backRight.setOutput(controllerValues.throttle + roll + pitch - yaw);
-		frontRight.setOutput(controllerValues.throttle + roll - pitch + yaw);
+		frontLeft.setOutput(controllerValues.throttle + roll - pitch + yaw);
+		backLeft.setOutput(controllerValues.throttle + roll + pitch - yaw);
+		backRight.setOutput(controllerValues.throttle - roll + pitch + yaw);
+		frontRight.setOutput(controllerValues.throttle - roll - pitch - yaw);
 	}
-}
-
-int _write(int file, char *ptr, int len) {
-	CDC_Transmit_FS((uint8_t*)ptr, len);
-	return len;
 }
 
 #ifdef __cplusplus

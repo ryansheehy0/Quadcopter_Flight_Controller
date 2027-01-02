@@ -12,8 +12,8 @@ A quadcopter flight controller using STM32 Black Pill.
 - Initialize objects and variables
 - Loop
   - Calculate delta time
-  - Get raw rotation rates from gyro (imu.h)
   - Read controller data (controller.h)
+  - Get raw rotation rates from gyro (imu.h)
 	- If controller or IMU disconnects, set all motors to 0 and continue
   - Filter raw rotation rates (lowPassFilter.h)
   - PID: Controller as set point and filtered as measured (pid.h)
@@ -22,17 +22,6 @@ A quadcopter flight controller using STM32 Black Pill.
     - Clamp PID outputs to -1 and 1.
   - Motor mixing (esc.h)
     - Clamp inputs to 0 and 1.
-
-## Future features
-
-- Add camera
-- Battery % in OSD
-	- 4-in-1 ESC with current sensor for coulomb counting.
-	- On startup, have voltmeter to know starting % of the battery.
-- Add flight logging so you can analyze vibrations and tune better
-- Dynamic notch filter
-- Turtle mode
-- Beep motors after initialization is completed
 
 ## Wiring
 
